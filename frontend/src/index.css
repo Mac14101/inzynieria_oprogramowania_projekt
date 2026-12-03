@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/containers.css";
+@import "./styles/headers.css";
 
 html,
 body {
@@ -7,5 +8,5 @@ body {
 }
 
 #root {
-	@apply min-h-screen w-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-teal-500 selection:text-slate-950;
+	@apply min-h-screen w-screen bg-slate-950 text-slate-100 antialiased selection:bg-teal-500 selection:text-slate-950;
 }
