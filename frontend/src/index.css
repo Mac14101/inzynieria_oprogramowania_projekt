@@ -2,6 +2,7 @@
 @import "./styles/containers.css";
 @import "./styles/headers.css";
 @import "./styles/buttons.css";
+@import "./styles/form.css";
 
 html,
 body {

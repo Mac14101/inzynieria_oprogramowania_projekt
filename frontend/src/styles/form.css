@@ -1,0 +1,15 @@
+.switch {
+	@apply relative block h-6 w-11 cursor-pointer rounded-full border-2 border-transparent bg-slate-700;
+	transition: background-color 0.2s ease-in-out;
+}
+.switch.active {
+	@apply bg-teal-500;
+}
+
+.switch .switch-status {
+	@apply absolute top-0 left-0 block w-5 h-5 bg-white rounded-full;
+	transition: left 0.2s ease-in-out;
+}
+.switch.switch.active .switch-status {
+	@apply left-5;
+}

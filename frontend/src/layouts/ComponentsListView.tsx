@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Outlet, useNavigate } from "react-router";
 import Box from "../components/Box";
 import {
@@ -10,6 +11,7 @@ import {
 	HeaderSecondary,
 	HeaderTertiary,
 } from "../components/Headers";
+import Switch from "../components/Switch";
 
 function ComponentsListView() {
 	const navigate = useNavigate();
@@ -17,6 +19,8 @@ function ComponentsListView() {
 	const handleOpenModalOnClick = () => {
 		navigate("/components/modal");
 	};
+
+	const [active, setActive] = useState<boolean>(false);
 
 	return (
 		<>
@@ -36,6 +40,28 @@ function ComponentsListView() {
 						<ActionButton onClick={handleOpenModalOnClick}>
 							Otwórz modal
 						</ActionButton>
+					</div>
+				</Box>
+				<Box className="space-y-4">
+					<div className="w-1/3">
+						<Switch
+							isActive={() => active}
+							onClick={() => {
+								setActive(() => !active);
+							}}
+						>
+							<span className="font-semibold">Przełącznik</span>
+						</Switch>
+					</div>
+					<div className="w-1/3">
+						<Switch
+							isActive={() => active}
+							onClick={() => {
+								setActive(() => !active);
+							}}
+						>
+							<span className="font-semibold">Przełącznik</span>
+						</Switch>
 					</div>
 				</Box>
 			</div>
