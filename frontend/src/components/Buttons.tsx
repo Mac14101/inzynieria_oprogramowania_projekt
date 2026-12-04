@@ -36,5 +36,14 @@ function CancelButton({ children, onClick }: ButtonProps) {
 		/>
 	);
 }
+function ButtonOutline({ children, onClick }: ButtonProps) {
+	return (
+		<Button
+			children={children}
+			buttonClass="outline-button"
+			onClick={onClick}
+		></Button>
+	);
+}
 
-export { ActionButton, CancelButton };
+export { ActionButton, CancelButton, ButtonOutline };

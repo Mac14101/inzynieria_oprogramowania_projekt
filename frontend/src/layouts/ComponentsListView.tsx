@@ -1,6 +1,10 @@
 import { Outlet, useNavigate } from "react-router";
 import Box from "../components/Box";
-import { ActionButton, CancelButton } from "../components/Buttons";
+import {
+	ActionButton,
+	ButtonOutline,
+	CancelButton,
+} from "../components/Buttons";
 import {
 	HeaderPrimary,
 	HeaderSecondary,
@@ -26,6 +30,7 @@ function ComponentsListView() {
 					<div className="space-x-4">
 						<ActionButton>Przycisk akcji</ActionButton>
 						<CancelButton>Przycisk anuluj</CancelButton>
+						<ButtonOutline>Przycisk outline</ButtonOutline>
 					</div>
 					<div className="space-x-4">
 						<ActionButton onClick={handleOpenModalOnClick}>
