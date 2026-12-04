@@ -1,19 +1,40 @@
 interface ButtonProps {
 	children: React.ReactNode;
+	onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 interface BaseButtonProps extends ButtonProps {
 	buttonClass: string;
 }
 
-function Button({ children, buttonClass }: BaseButtonProps) {
-	return <button className={`button ${buttonClass}`}>{children}</button>;
+function Button({
+	children,
+	buttonClass,
+	onClick = () => {},
+}: BaseButtonProps) {
+	return (
+		<button className={`button ${buttonClass}`} onClick={onClick}>
+			{children}
+		</button>
+	);
 }
 
-function ActionButton({ children }: ButtonProps) {
-	return <Button children={children} buttonClass="action-button" />;
+function ActionButton({ children, onClick }: ButtonProps) {
+	return (
+		<Button
+			children={children}
+			buttonClass="action-button"
+			onClick={onClick}
+		/>
+	);
 }
-function CancelButton({ children }: ButtonProps) {
-	return <Button children={children} buttonClass="cancel-button" />;
+function CancelButton({ children, onClick }: ButtonProps) {
+	return (
+		<Button
+			children={children}
+			buttonClass="cancel-button"
+			onClick={onClick}
+		/>
+	);
 }
 
 export { ActionButton, CancelButton };
