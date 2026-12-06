@@ -42,3 +42,12 @@ out/
 *.p12
 secrets/
 credentials/
+
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+*.pt
+
+backend/data/

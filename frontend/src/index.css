@@ -1,1 +1,11 @@
 @import "tailwindcss";
+:root { font-family: system-ui, sans-serif; color: #17243b; background: #f3f6fa; }
+body { margin: 0; }
+.container { max-width: 760px; margin: 3rem auto; padding: 2rem; background: white; border-radius: 12px; box-shadow: 0 4px 20px #14253a12; }
+h1 { font-size: 2rem; margin-top: 0; } h2 { font-size: 1.4rem; }
+.notice { background: #fff4d8; border-left: 4px solid #ad7100; padding: 1rem; }
+form { display: grid; gap: 1rem; margin: 1.5rem 0; } label { font-weight: 600; }
+.check { display: flex; align-items: center; gap: .6rem; font-weight: 400; }
+button { justify-self: start; border: 0; border-radius: 6px; background: #1453a4; color: white; padding: .8rem 1.2rem; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .6; cursor: not-allowed; } .error { color: #a21c24; } video { width: 100%; } a { color: #1453a4; }
+@media (max-width: 640px) { .container { margin: 0; border-radius: 0; padding: 1.25rem; } }

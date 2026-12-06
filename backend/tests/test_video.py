@@ -1,0 +1,45 @@
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+import cv2
+from backend.app.video import frame_count, process_video
+from backend.app.vision import Box
+
+
+class FixedDetector:
+    def detect(self, frame):
+        return [Box(10, 10, 40, 30)]
+
+
+@unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'FFmpeg wymagany')
+class VideoTests(unittest.TestCase):
+    def test_video_frames_audio_and_mask(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'source.mp4'
+            output = Path(tmp) / 'output.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=128x96:rate=5:duration=1', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-c:v', 'libx264', '-c:a', 'aac', str(source)], check=True)
+            process_video(source, output, [FixedDetector()])
+            self.assertEqual(frame_count(source), frame_count(output))
+            audio = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', str(output)], capture_output=True, text=True, check=True)
+            self.assertIn('aac', audio.stdout)
+            capture = cv2.VideoCapture(str(output))
+            try:
+                ok, frame = capture.read()
+                self.assertTrue(ok)
+                self.assertLess(float(frame[14:26, 14:36].std(axis=(0, 1)).max()), 15)
+            finally:
+                capture.release()
+
+class TimingTests(unittest.TestCase):
+    def test_irregular_frames_are_rejected(self):
+        import json
+        from unittest.mock import patch
+        from backend.app.video import validate_frame_timing
+        data = {'streams': [{'avg_frame_rate': '25/1'}], 'frames': [{'best_effort_timestamp_time': '0.0'}, {'best_effort_timestamp_time': '0.04'}, {'best_effort_timestamp_time': '0.12'}]}
+        with patch('backend.app.video.subprocess.run') as probe:
+            probe.return_value.stdout = json.dumps(data)
+            with self.assertRaisesRegex(ValueError, 'nieregularny'):
+                validate_frame_timing(Path('video.mp4'))
