@@ -13,3 +13,15 @@
 .switch.switch.active .switch-status {
 	@apply left-5;
 }
+
+.form-label {
+	@apply block text-xs font-medium text-slate-300 mb-1.5;
+}
+
+.text-field {
+	@apply w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none;
+	transition: box-shadow 0.2s ease-in;
+}
+.text-field:focus {
+	@apply ring-2 ring-teal-400;
+}

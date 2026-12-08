@@ -12,6 +12,8 @@ import {
 	HeaderTertiary,
 } from "../components/Headers";
 import Switch from "../components/Switch";
+import FormLabel from "../components/FormLabel";
+import TextField from "../components/TextField";
 
 function ComponentsListView() {
 	const navigate = useNavigate();
@@ -31,6 +33,9 @@ function ComponentsListView() {
 					<HeaderTertiary text="Zwykły nagłówek" />
 				</Box>
 				<Box className="space-y-4">
+					<div>
+						<HeaderPrimary text="Przyciski" />
+					</div>
 					<div className="space-x-4">
 						<ActionButton>Przycisk akcji</ActionButton>
 						<CancelButton>Przycisk anuluj</CancelButton>
@@ -43,6 +48,9 @@ function ComponentsListView() {
 					</div>
 				</Box>
 				<Box className="space-y-4">
+					<div>
+						<HeaderPrimary text="Kontrolki formularzy" />
+					</div>
 					<div className="w-1/3">
 						<Switch
 							isActive={() => active}
@@ -62,6 +70,16 @@ function ComponentsListView() {
 						>
 							<span className="font-semibold">Przełącznik</span>
 						</Switch>
+					</div>
+					<div>
+						<FormLabel text="Label" />
+					</div>
+					<div>
+						<FormLabel
+							text="Przykładowe pole tekstowe"
+							htmlFor="text-field"
+						/>
+						<TextField id="text-field" />
 					</div>
 				</Box>
 			</div>
