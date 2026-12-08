@@ -18,10 +18,28 @@
 	@apply block text-xs font-medium text-slate-300 mb-1.5;
 }
 
-.text-field {
-	@apply w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none;
+.form-field {
+	@apply block w-full text-sm text-slate-100 bg-slate-950 border border-slate-700 rounded-xl outline-none;
 	transition: box-shadow 0.2s ease-in;
 }
-.text-field:focus {
+.form-field:focus {
 	@apply ring-2 ring-teal-400;
+}
+
+.text-field {
+	@apply px-3 py-2;
+}
+
+.file-field {
+	@apply text-xs cursor-pointer;
+}
+.file-field::file-selector-button {
+	@apply mr-3 py-2.5 px-4 rounded-l-xl border-0 text-xs font-semibold bg-teal-950 text-teal-300 cursor-pointer;
+	transition: background-color 0.2s ease-in-out;
+}
+.file-field:hover::file-selector-button {
+	@apply bg-teal-900;
+}
+.file-field:active::file-selector-button {
+	@apply bg-teal-950/80;
 }

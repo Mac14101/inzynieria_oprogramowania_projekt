@@ -3,7 +3,7 @@ interface TextFieldProps {
 }
 
 function TextField({ id }: TextFieldProps) {
-	return <input type="text" className="text-field" id={id} />;
+	return <input type="text" className="form-field text-field" id={id} />;
 }
 
 export default TextField;

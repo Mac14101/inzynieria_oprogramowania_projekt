@@ -14,6 +14,7 @@ import {
 import Switch from "../components/Switch";
 import FormLabel from "../components/FormLabel";
 import TextField from "../components/TextField";
+import FileField from "../components/FileField";
 
 function ComponentsListView() {
 	const navigate = useNavigate();
@@ -80,6 +81,13 @@ function ComponentsListView() {
 							htmlFor="text-field"
 						/>
 						<TextField id="text-field" />
+					</div>
+					<div>
+						<FormLabel
+							text="Przykładowe pole z plikiem"
+							htmlFor="file-field"
+						/>
+						<FileField id="file-field" accept=".mp4" />
 					</div>
 				</Box>
 			</div>
