@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import {
 	CheckIcon,
 	PlusIcon,
@@ -16,7 +17,133 @@ import {
 import VideoCard from "../../components/VideoCard";
 import Box from "../../components/Box";
 
+const DEFAULT_PSEUDONYMIZATION_CONFIG = {
+	blurPlates: true,
+	blurFaces: true,
+	blurAudio: false,
+};
+
+function formatFileSize(bytes) {
+	if (!Number.isFinite(bytes) || bytes <= 0) {
+		return "0 MB";
+	}
+	const mb = bytes / (1024 * 1024);
+	return mb >= 1 ? `${mb.toFixed(1)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
+}
+
+function getExtensionLabel(filename = "") {
+	const parts = filename.split(".");
+	return parts.length > 1 ? parts.pop().toUpperCase() : "MP4";
+}
+
+async function extractErrorMessage(response) {
+	try {
+		const data = await response.json();
+		if (typeof data?.detail === "string") {
+			return data.detail;
+		}
+		if (Array.isArray(data?.detail)) {
+			return data.detail
+				.map((item) => item?.msg)
+				.filter(Boolean)
+				.join(", ");
+		}
+	} catch {
+		// Brak poprawnego JSON-a w odpowiedzi
+	}
+	return `Błąd żądania (kod ${response.status}).`;
+}
+
 function DemoView() {
+	const fileInputRef = useRef(null);
+	const videoUrlRef = useRef(null);
+
+	const [videoItem, setVideoItem] = useState(null);
+	const [isProcessing, setIsProcessing] = useState(false);
+	const [errorMessage, setErrorMessage] = useState(null);
+	const [config, setConfig] = useState(DEFAULT_PSEUDONYMIZATION_CONFIG);
+
+	useEffect(() => {
+		return () => {
+			if (videoUrlRef.current) {
+				URL.revokeObjectURL(videoUrlRef.current);
+			}
+		};
+	}, []);
+
+	const replaceVideoUrl = (nextUrl) => {
+		if (videoUrlRef.current) {
+			URL.revokeObjectURL(videoUrlRef.current);
+		}
+		videoUrlRef.current = nextUrl;
+	};
+
+	const handleFileChange = async (event) => {
+		const selectedFile = event.target.files?.[0];
+		event.target.value = "";
+
+		if (!selectedFile) {
+			return;
+		}
+
+		const activeConfig = { ...DEFAULT_PSEUDONYMIZATION_CONFIG };
+
+		replaceVideoUrl(null);
+		setErrorMessage(null);
+		setConfig(activeConfig);
+		setIsProcessing(true);
+		setVideoItem({
+			title: selectedFile.name,
+			info: [
+				getExtensionLabel(selectedFile.name),
+				formatFileSize(selectedFile.size),
+			],
+			videoUrl: null,
+		});
+
+		const formData = new FormData();
+		formData.append("file", selectedFile);
+		formData.append("blur_plates", String(activeConfig.blurPlates));
+		formData.append("blur_faces", String(activeConfig.blurFaces));
+
+		try {
+			const response = await fetch("/api/video/blur", {
+				method: "POST",
+				body: formData,
+			});
+
+			if (!response.ok) {
+				const message = await extractErrorMessage(response);
+				throw new Error(message);
+			}
+
+			const processedBlob = await response.blob();
+			const objectUrl = URL.createObjectURL(processedBlob);
+			replaceVideoUrl(objectUrl);
+
+			setVideoItem({
+				title: selectedFile.name,
+				info: [
+					getExtensionLabel(selectedFile.name),
+					formatFileSize(processedBlob.size || selectedFile.size),
+				],
+				videoUrl: objectUrl,
+			});
+		} catch (error) {
+			replaceVideoUrl(null);
+			setVideoItem((prev) => (prev ? { ...prev, videoUrl: null } : null));
+			setErrorMessage(
+				error instanceof Error
+					? error.message
+					: "Wystąpił błąd podczas wysyłania lub przetwarzania wideo.",
+			);
+		} finally {
+			setIsProcessing(false);
+		}
+	};
+
+	const hasUploadedMaterial = videoItem !== null;
+
 	return (
 		<>
 			<div className="flex-1 flex">
@@ -24,8 +151,8 @@ function DemoView() {
 					<div className="flex flex-col space-y-4 mb-4">
 						<HeaderSecondary text="Biblioteka materiałów" />
 						<ButtonOutline
-							onClick={(event) => {
-								document.querySelector("#file").click();
+							onClick={() => {
+								fileInputRef.current?.click();
 							}}
 						>
 							<span className="flex items-center justify-center gap-x-1 text-base">
@@ -34,78 +161,145 @@ function DemoView() {
 							</span>
 						</ButtonOutline>
 					</div>
-					<div className="flex flex-col space-y-3">
-						<VideoCard
-							title="Wideo1.mp4"
-							info={["MP4", "1080p", "120MB"]}
-							active={true}
-						/>
-						<VideoCard
-							title="Wideo2.mp4"
-							info={["MP4", "1080p", "120MB"]}
-						/>
-					</div>
-				</div>
-				<div className="flex-1 flex gap-4 p-6">
-					<div className="flex-col flex-1">
-						<div className="flex items-end gap-3 mb-4">
-							<VideoIcon size={28} weight="bold" />
-							<HeaderPrimary text="Wideo1.mp4" />
+					{hasUploadedMaterial && (
+						<div className="flex flex-col space-y-3">
+							<VideoCard
+								title={videoItem.title}
+								info={videoItem.info}
+								active={true}
+							/>
 						</div>
-						<div className="aspect-video rounded-xl overflow-hidden bg-linear-to-br from-stone-600 via-slate-700 to-slate-800 border border-slate-800 shadow-2xl select-none group"></div>
-					</div>
-					<div className="flex-col w-100">
-						<Box>
-							<div className="mb-4">
-								<HeaderTertiary text="Konfiguracja pseudonimizacji" />
-							</div>
-							<div className="flex flex-col gap-3">
-								<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
-									<div className="flex items-center gap-3">
-										<ScanSmileyIcon size={24} />
-										<span className="text-sm font-medium text-slate-100">
-											Twarze
-										</span>
-									</div>
-									<span className="text-teal-500">
-										<CheckIcon size={28} weight="fill" />
-									</span>
-								</div>
-								<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
-									<div className="flex items-center gap-3">
-										<TextAaIcon size={24} />
-										<span className="text-sm font-medium text-slate-100">
-											Tekst i tablice
-										</span>
-									</div>
-									<span className="text-teal-500">
-										<CheckIcon size={28} weight="fill" />
-									</span>
-								</div>
-								<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
-									<div className="flex items-center gap-3">
-										<WaveformIcon size={24} />
-										<span className="text-sm font-medium text-slate-100">
-											Tekst i tablice
-										</span>
-									</div>
-									<span className="text-red-500">
-										<XIcon size={28} weight="fill" />
-									</span>
-								</div>
-							</div>
-						</Box>
-					</div>
+					)}
 				</div>
+
+				{hasUploadedMaterial && (
+					<div className="flex-1 flex gap-4 p-6">
+						<div className="flex-col flex-1">
+							<div className="flex items-end gap-3 mb-4">
+								<VideoIcon size={28} weight="bold" />
+								<HeaderPrimary text={videoItem.title} />
+							</div>
+
+							{errorMessage ? (
+								<div
+									role="alert"
+									className="aspect-video rounded-xl overflow-hidden bg-red-950/50 border border-red-700/80 shadow-2xl flex flex-col items-center justify-center p-6 text-center gap-2"
+								>
+									<span className="text-base font-semibold text-red-300">
+										Nie udało się przetworzyć wideo
+									</span>
+									<p className="text-sm text-red-200/90 max-w-md">
+										{errorMessage}
+									</p>
+								</div>
+							) : videoItem.videoUrl ? (
+								<video
+									src={videoItem.videoUrl}
+									controls
+									className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-slate-800 shadow-2xl"
+								/>
+							) : (
+								<div className="aspect-video rounded-xl overflow-hidden bg-linear-to-br from-stone-600 via-slate-700 to-slate-800 border border-slate-800 shadow-2xl select-none group flex items-center justify-center">
+									{isProcessing && (
+										<span className="text-sm font-medium text-slate-200">
+											Przetwarzanie wideo...
+										</span>
+									)}
+								</div>
+							)}
+						</div>
+
+						<div className="flex-col w-100">
+							<Box>
+								<div className="mb-4">
+									<HeaderTertiary text="Konfiguracja pseudonimizacji" />
+								</div>
+								<div className="flex flex-col gap-3">
+									<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+										<div className="flex items-center gap-3">
+											<ScanSmileyIcon size={24} />
+											<span className="text-sm font-medium text-slate-100">
+												Twarze
+											</span>
+										</div>
+										{config.blurFaces ? (
+											<span className="text-teal-500">
+												<CheckIcon
+													size={28}
+													weight="fill"
+												/>
+											</span>
+										) : (
+											<span className="text-red-500">
+												<XIcon
+													size={28}
+													weight="fill"
+												/>
+											</span>
+										)}
+									</div>
+
+									<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+										<div className="flex items-center gap-3">
+											<TextAaIcon size={24} />
+											<span className="text-sm font-medium text-slate-100">
+												Tekst i tablice
+											</span>
+										</div>
+										{config.blurPlates ? (
+											<span className="text-teal-500">
+												<CheckIcon
+													size={28}
+													weight="fill"
+												/>
+											</span>
+										) : (
+											<span className="text-red-500">
+												<XIcon
+													size={28}
+													weight="fill"
+												/>
+											</span>
+										)}
+									</div>
+
+									<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+										<div className="flex items-center gap-3">
+											<WaveformIcon size={24} />
+											<span className="text-sm font-medium text-slate-100">
+												Dźwięk
+											</span>
+										</div>
+										{config.blurAudio ? (
+											<span className="text-teal-500">
+												<CheckIcon
+													size={28}
+													weight="fill"
+												/>
+											</span>
+										) : (
+											<span className="text-red-500">
+												<XIcon
+													size={28}
+													weight="fill"
+												/>
+											</span>
+										)}
+									</div>
+								</div>
+							</Box>
+						</div>
+					</div>
+				)}
 			</div>
+
 			<input
+				ref={fileInputRef}
 				type="file"
 				id="file"
 				hidden
-				onChange={(event) => {
-					console.log(event.target.files);
-				}}
-				accept=".mp4"
+				onChange={handleFileChange}
+				accept=".mp4,.mov"
 			/>
 		</>
 	);

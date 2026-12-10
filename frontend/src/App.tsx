@@ -6,7 +6,7 @@ function App() {
 	return (
 		<Routes>
 			<Route element={<MainLayout />}>
-				<Route index element={<DemoView />} />
+				<Route path="/" element={<DemoView />} />
 			</Route>
 		</Routes>
 	);
