@@ -1,0 +1,45 @@
+.switch {
+	@apply relative block h-6 w-11 cursor-pointer rounded-full border-2 border-transparent bg-slate-700;
+	transition: background-color 0.2s ease-in-out;
+}
+.switch.active {
+	@apply bg-teal-500;
+}
+
+.switch .switch-status {
+	@apply absolute top-0 left-0 block w-5 h-5 bg-white rounded-full;
+	transition: left 0.2s ease-in-out;
+}
+.switch.switch.active .switch-status {
+	@apply left-5;
+}
+
+.form-label {
+	@apply block text-xs font-medium text-slate-300 mb-1.5;
+}
+
+.form-field {
+	@apply block w-full text-sm text-slate-100 bg-slate-950 border border-slate-700 rounded-xl outline-none;
+	transition: box-shadow 0.2s ease-in;
+}
+.form-field:focus {
+	@apply ring-2 ring-teal-400;
+}
+
+.text-field {
+	@apply px-3 py-2;
+}
+
+.file-field {
+	@apply text-xs cursor-pointer;
+}
+.file-field::file-selector-button {
+	@apply mr-3 py-2.5 px-4 rounded-l-xl border-0 text-xs font-semibold bg-teal-950 text-teal-300 cursor-pointer;
+	transition: background-color 0.2s ease-in-out;
+}
+.file-field:hover::file-selector-button {
+	@apply bg-teal-900;
+}
+.file-field:active::file-selector-button {
+	@apply bg-teal-950/80;
+}

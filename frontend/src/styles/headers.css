@@ -1,0 +1,11 @@
+.header-primary {
+	@apply text-2xl font-semibold text-slate-100 tracking-wide;
+}
+
+.header-secondary {
+	@apply text-xl font-semibold text-slate-100 tracking-tight truncate;
+}
+
+.header-tertiary {
+	@apply text-lg font-semibold text-slate-100 tracking-tight;
+}

@@ -1,0 +1,37 @@
+.button {
+	@apply px-4 py-2 rounded-xl text-sm cursor-pointer;
+	transition:
+		background-color 0.2s ease-in-out,
+		border-color 0.2s ease-in-out,
+		box-shadow 0.3s ease-in-out;
+}
+
+.action-button {
+	@apply bg-teal-600 text-white font-semibold;
+}
+.action-button:hover {
+	@apply bg-teal-500;
+}
+.action-button:active {
+	@apply bg-teal-700;
+}
+
+.cancel-button {
+	@apply bg-slate-800 text-white font-medium border border-slate-700;
+}
+.cancel-button:hover {
+	@apply bg-slate-700 border-slate-600;
+}
+.cancel-button:active {
+	@apply bg-slate-800/60 border-slate-700/60;
+}
+
+.outline-button {
+	@apply bg-teal-950 text-teal-300 font-medium border border-teal-500 shadow-sm;
+}
+.outline-button:hover {
+	@apply bg-teal-900 border-teal-400;
+}
+.outline-button:active {
+	@apply bg-teal-950/80 ring-1 ring-teal-400;
+}
