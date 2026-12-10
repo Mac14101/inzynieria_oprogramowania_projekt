@@ -1,5 +1,13 @@
+import { Outlet } from "react-router";
+import NavBar from "../components/NavBar";
+
 function MainLayout() {
-	return <h1>Hello world!</h1>;
+	return (
+		<>
+			<NavBar />
+			<Outlet />
+		</>
+	);
 }
 
 export default MainLayout;
