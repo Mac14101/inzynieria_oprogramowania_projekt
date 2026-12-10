@@ -16,6 +16,7 @@ import FormLabel from "../components/FormLabel";
 import TextField from "../components/TextField";
 import FileField from "../components/FileField";
 import VideoCard from "../components/VideoCard";
+import NavBar from "../components/NavBar";
 
 function ComponentsListView() {
 	const navigate = useNavigate();
@@ -27,7 +28,8 @@ function ComponentsListView() {
 	const [active, setActive] = useState<boolean>(false);
 
 	return (
-		<>
+		<div className="flex flex-1 flex-col">
+			<NavBar />
 			<div className="p-8 space-y-4">
 				<Box className="space-y-4">
 					<HeaderPrimary text="Główny nagłówek" />
@@ -106,7 +108,7 @@ function ComponentsListView() {
 				</Box>
 			</div>
 			<Outlet />
-		</>
+		</div>
 	);
 }
 
