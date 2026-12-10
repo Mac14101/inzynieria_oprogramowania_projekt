@@ -15,6 +15,7 @@ import Switch from "../components/Switch";
 import FormLabel from "../components/FormLabel";
 import TextField from "../components/TextField";
 import FileField from "../components/FileField";
+import VideoCard from "../components/VideoCard";
 
 function ComponentsListView() {
 	const navigate = useNavigate();
@@ -88,6 +89,19 @@ function ComponentsListView() {
 							htmlFor="file-field"
 						/>
 						<FileField id="file-field" accept=".mp4" />
+					</div>
+				</Box>
+				<Box>
+					<div className="flex flex-col space-y-6 w-80">
+						<VideoCard
+							title="Przykładowe wideo"
+							info={["MP4", "1080p", "120MB"]}
+						/>
+						<VideoCard
+							title="Przykładowe wideo"
+							info={["MP4", "1080p", "120MB"]}
+							active={true}
+						/>
 					</div>
 				</Box>
 			</div>

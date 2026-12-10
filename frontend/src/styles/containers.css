@@ -5,3 +5,23 @@
 .modal-background {
 	@apply fixed top-0 left-0 w-screen h-screen bg-slate-950/50 backdrop-blur-xs flex items-center justify-center;
 }
+
+.video-card {
+	@apply w-full text-left p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-3 cursor-pointer;
+	transition:
+		background-color 0.3s ease-in,
+		border 0.3s ease-in;
+}
+.video-card:not(.active):hover {
+	@apply bg-slate-800/70;
+}
+.video-card.active {
+	@apply bg-slate-800 border-2 border-teal-400 cursor-default;
+}
+
+.video-card-title {
+	@apply text-sm font-semibold text-slate-100 truncate;
+}
+.video-card-info {
+	@apply text-xs text-slate-400 mt-0.5 truncate;
+}
