@@ -75,6 +75,7 @@ async function extractErrorMessage(response: Response): Promise<string> {
 function DemoView() {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const videoUrlRef = useRef<string | null>(null);
+	const selectedFileRef = useRef<File | null>(null);
 
 	const [videoItem, setVideoItem] = useState<VideoItem | null>(null);
 	const [isProcessing, setIsProcessing] = useState(false);
@@ -98,19 +99,12 @@ function DemoView() {
 		videoUrlRef.current = nextUrl;
 	};
 
-	const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-		const selectedFile = event.target.files?.[0];
-		event.target.value = "";
-
-		if (!selectedFile) {
-			return;
-		}
-
-		const activeConfig = { ...DEFAULT_PSEUDONYMIZATION_CONFIG };
-
+	const processVideo = async (
+		selectedFile: File,
+		activeConfig: typeof DEFAULT_PSEUDONYMIZATION_CONFIG,
+	) => {
 		replaceVideoUrl(null);
 		setErrorMessage(null);
-		setConfig(activeConfig);
 		setIsProcessing(true);
 		setVideoItem({
 			title: selectedFile.name,
@@ -125,6 +119,7 @@ function DemoView() {
 		formData.append("file", selectedFile);
 		formData.append("blur_plates", String(activeConfig.blurPlates));
 		formData.append("blur_faces", String(activeConfig.blurFaces));
+		formData.append("blur_voice", String(activeConfig.blurAudio));
 
 		try {
 			const response = await fetch("/api/video/blur", {
@@ -160,6 +155,48 @@ function DemoView() {
 		} finally {
 			setIsProcessing(false);
 		}
+	};
+
+	const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+		const selectedFile = event.target.files?.[0];
+		event.target.value = "";
+
+		if (!selectedFile) {
+			return;
+		}
+
+		selectedFileRef.current = selectedFile;
+		const activeConfig = { ...DEFAULT_PSEUDONYMIZATION_CONFIG };
+		setConfig(activeConfig);
+		await processVideo(selectedFile, activeConfig);
+	};
+
+	const toggleConfig = async (
+		key: "blurPlates" | "blurFaces" | "blurAudio",
+	) => {
+		const selectedFile = selectedFileRef.current;
+		if (!selectedFile || isProcessing) {
+			return;
+		}
+
+		const nextConfig = {
+			...config,
+			[key]: !config[key],
+		};
+
+		if (
+			!nextConfig.blurPlates &&
+			!nextConfig.blurFaces &&
+			!nextConfig.blurAudio
+		) {
+			setErrorMessage(
+				"Wybierz co najmniej jedną opcję: twarze, tekst i tablice lub dźwięk.",
+			);
+			return;
+		}
+
+		setConfig(nextConfig);
+		await processVideo(selectedFile, nextConfig);
 	};
 
 	const hasUploadedMaterial = videoItem !== null;
@@ -235,7 +272,13 @@ function DemoView() {
 									<HeaderTertiary text="Konfiguracja pseudonimizacji" />
 								</div>
 								<div className="flex flex-col gap-3">
-									<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+									<button
+										type="button"
+										disabled={isProcessing}
+										onClick={() => toggleConfig("blurFaces")}
+										aria-pressed={config.blurFaces}
+										className="flex w-full items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-left cursor-pointer disabled:cursor-wait disabled:opacity-70"
+									>
 										<div className="flex items-center gap-3">
 											<ScanSmileyIcon size={24} />
 											<span className="text-sm font-medium text-slate-100">
@@ -257,9 +300,15 @@ function DemoView() {
 												/>
 											</span>
 										)}
-									</div>
+									</button>
 
-									<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+									<button
+										type="button"
+										disabled={isProcessing}
+										onClick={() => toggleConfig("blurPlates")}
+										aria-pressed={config.blurPlates}
+										className="flex w-full items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-left cursor-pointer disabled:cursor-wait disabled:opacity-70"
+									>
 										<div className="flex items-center gap-3">
 											<TextAaIcon size={24} />
 											<span className="text-sm font-medium text-slate-100">
@@ -281,9 +330,16 @@ function DemoView() {
 												/>
 											</span>
 										)}
-									</div>
+									</button>
 
-									<div className="flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3">
+									<button
+										type="button"
+										disabled={isProcessing}
+										onClick={() => toggleConfig("blurAudio")}
+										aria-pressed={config.blurAudio}
+										title="Zmienia barwę głosu w nagraniu"
+										className="flex w-full items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-left cursor-pointer disabled:cursor-wait disabled:opacity-70"
+									>
 										<div className="flex items-center gap-3">
 											<WaveformIcon size={24} />
 											<span className="text-sm font-medium text-slate-100">
@@ -305,7 +361,7 @@ function DemoView() {
 												/>
 											</span>
 										)}
-									</div>
+									</button>
 								</div>
 							</Box>
 						</div>

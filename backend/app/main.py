@@ -1,4 +1,4 @@
-"""Proste API przetwarzania plików wideo."""
+"""Proste API przetwarzania plików wideo i audio."""
 import os
 import shutil
 import tempfile
@@ -8,10 +8,11 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
+from .audio import anonymize_audio_file
 from .video import process_video
 from .vision import FaceDetector, PlateDetector
 
-app = FastAPI(title='ReportersWatch - przetwarzanie obrazu')
+app = FastAPI(title='ReportersWatch - przetwarzanie obrazu i dźwięku')
 
 
 @app.post('/api/video/blur')
@@ -19,12 +20,39 @@ def blur_video(
     file: UploadFile = File(...),
     blur_plates: bool = Form(True),
     blur_faces: bool = Form(False),
+    blur_voice: bool = Form(False),
 ):
     suffix = Path(file.filename or '').suffix.lower()
-    if suffix not in {'.mp4', '.mov'}:
-        raise HTTPException(400, 'Obsługiwane są pliki MP4 i MOV')
-    if not blur_plates and not blur_faces:
-        raise HTTPException(400, 'Wybierz co najmniej jeden element do pseudonimizacji (tablice lub twarze)')
+    if suffix not in {'.mp4', '.mov', '.mp3'}:
+        raise HTTPException(400, 'Obsługiwane są pliki MP4, MOV oraz MP3')
+
+    if suffix == '.mp3':
+        if not blur_voice:
+            raise HTTPException(400, 'Dla plików MP3 zaznacz opcję pseudonimizacji głosu (blur_voice)')
+        directory = Path(tempfile.mkdtemp(prefix='reporterswatch-'))
+        try:
+            source, destination = directory / 'input.mp3', directory / 'output.mp3'
+            with source.open('wb') as output:
+                shutil.copyfileobj(file.file, output)
+            anonymize_audio_file(source, destination)
+            source.unlink()
+            return FileResponse(
+                destination,
+                media_type='audio/mpeg',
+                filename='pseudonimizowane.mp3',
+                background=BackgroundTask(shutil.rmtree, directory, ignore_errors=True),
+            )
+        except ValueError as exc:
+            shutil.rmtree(directory, ignore_errors=True)
+            raise HTTPException(400, str(exc)) from exc
+        except Exception:
+            shutil.rmtree(directory, ignore_errors=True)
+            raise
+        finally:
+            file.file.close()
+
+    if not blur_plates and not blur_faces and not blur_voice:
+        raise HTTPException(400, 'Wybierz co najmniej jeden element do pseudonimizacji (tablice, twarze lub głos)')
 
     detectors = []
     try:
@@ -47,7 +75,7 @@ def blur_video(
         source, destination = directory / ('input' + suffix), directory / 'output.mp4'
         with source.open('wb') as output:
             shutil.copyfileobj(file.file, output)
-        process_video(source, destination, detectors)
+        process_video(source, destination, detectors, blur_voice=blur_voice)
         source.unlink()
         return FileResponse(
             destination,

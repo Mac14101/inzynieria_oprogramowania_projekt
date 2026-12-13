@@ -1,4 +1,4 @@
-"""Przetwarzanie każdej klatki z buforem wstecznym i zachowaniem ścieżki audio przez FFmpeg."""
+"""Przetwarzanie każdej klatki z buforem wstecznym i opcjonalną pseudonimizacją audio przez FFmpeg."""
 from collections import deque
 from fractions import Fraction
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .audio import _build_voice_filter, has_audio_stream
 from .tracking import MaskTracker, _overlap
 from .vision import Box, blur_boxes
 
@@ -92,7 +93,13 @@ def _propagate_backward(buffer: deque):
                     prev_boxes.append(back_box)
 
 
-def process_video(source: Path, destination: Path, detectors, lookahead_frames: int = 8):
+def process_video(
+    source: Path,
+    destination: Path,
+    detectors,
+    lookahead_frames: int = 8,
+    blur_voice: bool = False,
+):
     validate_frame_timing(source)
     expected_frames = frame_count(source)
     capture = cv2.VideoCapture(str(source))
@@ -146,12 +153,21 @@ def process_video(source: Path, destination: Path, detectors, lookahead_frames: 
 
             if not frames or frames != expected_frames:
                 raise ValueError(f'Niekompletne wideo: odczytano {frames} z {expected_frames} klatek')
-            subprocess.run(
-                ['ffmpeg', '-v', 'error', '-y', '-i', str(intermediate), '-i', str(source),
-                 '-map', '0:v:0', '-map', '1:a?', '-c:v', 'libx264', '-c:a', 'aac',
-                 '-movflags', '+faststart', str(destination)],
-                check=True, capture_output=True,
-            )
+
+            ffmpeg_cmd = [
+                'ffmpeg', '-v', 'error', '-y',
+                '-i', str(intermediate),
+                '-i', str(source),
+                '-map', '0:v:0',
+                '-map', '1:a?',
+                '-c:v', 'libx264',
+                '-preset', 'veryfast',
+            ]
+            if blur_voice and has_audio_stream(source):
+                ffmpeg_cmd.extend(['-af', _build_voice_filter()])
+            ffmpeg_cmd.extend(['-c:a', 'aac', '-movflags', '+faststart', str(destination)])
+
+            subprocess.run(ffmpeg_cmd, check=True, capture_output=True)
             if frame_count(destination) != frames:
                 destination.unlink(missing_ok=True)
                 raise ValueError('Niekompletny plik wynikowy')
