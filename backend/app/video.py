@@ -99,6 +99,7 @@ def process_video(
     detectors,
     lookahead_frames: int = 8,
     blur_voice: bool = False,
+    redaction: str = '',
 ):
     validate_frame_timing(source)
     expected_frames = frame_count(source)
@@ -163,8 +164,9 @@ def process_video(
                 '-c:v', 'libx264',
                 '-preset', 'veryfast',
             ]
-            if blur_voice and has_audio_stream(source):
-                ffmpeg_cmd.extend(['-af', _build_voice_filter()])
+            if (blur_voice or redaction) and has_audio_stream(source):
+                filters = [redaction, _build_voice_filter() if blur_voice else '']
+                ffmpeg_cmd.extend(['-af', ','.join(filter(None, filters))])
             ffmpeg_cmd.extend(['-c:a', 'aac', '-movflags', '+faststart', str(destination)])
 
             subprocess.run(ffmpeg_cmd, check=True, capture_output=True)

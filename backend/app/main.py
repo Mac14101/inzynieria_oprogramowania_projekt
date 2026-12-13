@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
 from .audio import anonymize_audio_file
+from .speech_redaction import detect_sensitive_intervals, redaction_filter
 from .video import process_video
 from .vision import FaceDetector, PlateDetector
 
@@ -21,6 +22,7 @@ def blur_video(
     blur_plates: bool = Form(True),
     blur_faces: bool = Form(False),
     blur_voice: bool = Form(False),
+    redact_speech: bool = Form(False),
 ):
     suffix = Path(file.filename or '').suffix.lower()
     if suffix not in {'.mp4', '.mov', '.mp3'}:
@@ -34,7 +36,8 @@ def blur_video(
             source, destination = directory / 'input.mp3', directory / 'output.mp3'
             with source.open('wb') as output:
                 shutil.copyfileobj(file.file, output)
-            anonymize_audio_file(source, destination)
+            redaction = redaction_filter(detect_sensitive_intervals(source)) if redact_speech else ''
+            anonymize_audio_file(source, destination, redaction=redaction)
             source.unlink()
             return FileResponse(
                 destination,
@@ -42,6 +45,9 @@ def blur_video(
                 filename='pseudonimizowane.mp3',
                 background=BackgroundTask(shutil.rmtree, directory, ignore_errors=True),
             )
+        except RuntimeError as exc:
+            shutil.rmtree(directory, ignore_errors=True)
+            raise HTTPException(503, str(exc)) from exc
         except ValueError as exc:
             shutil.rmtree(directory, ignore_errors=True)
             raise HTTPException(400, str(exc)) from exc
@@ -51,7 +57,7 @@ def blur_video(
         finally:
             file.file.close()
 
-    if not blur_plates and not blur_faces and not blur_voice:
+    if not blur_plates and not blur_faces and not blur_voice and not redact_speech:
         raise HTTPException(400, 'Wybierz co najmniej jeden element do pseudonimizacji (tablice, twarze lub głos)')
 
     detectors = []
@@ -75,6 +81,8 @@ def blur_video(
         source, destination = directory / ('input' + suffix), directory / 'output.mp4'
         with source.open('wb') as output:
             shutil.copyfileobj(file.file, output)
+        if redact_speech:
+            raise ValueError('Maskowanie wypowiadanych danych jest na razie dostępne tylko dla MP3')
         process_video(source, destination, detectors, blur_voice=blur_voice)
         source.unlink()
         return FileResponse(
@@ -83,6 +91,9 @@ def blur_video(
             filename='pseudonimizowane.mp4',
             background=BackgroundTask(shutil.rmtree, directory, ignore_errors=True),
         )
+    except RuntimeError as exc:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise HTTPException(503, str(exc)) from exc
     except ValueError as exc:
         shutil.rmtree(directory, ignore_errors=True)
         raise HTTPException(400, str(exc)) from exc

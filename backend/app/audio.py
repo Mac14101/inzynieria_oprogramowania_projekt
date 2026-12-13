@@ -42,7 +42,7 @@ def _build_voice_filter(pitch_factor: float = 0.78) -> str:
         raise ValueError('Współczynnik zmiany tonu musi mieścić się w zakresie 0.5–1.5')
     tempo_compensation = 1.0 / pitch_factor
     return (
-        f'asetrate=44100*{pitch_factor:.4f},'
+        f'aresample=44100,asetrate=44100*{pitch_factor:.4f},'
         f'aresample=44100,'
         f'atempo={tempo_compensation:.4f},'
         f'highpass=f=120,'
@@ -50,12 +50,12 @@ def _build_voice_filter(pitch_factor: float = 0.78) -> str:
     )
 
 
-def anonymize_audio_file(source: Path, destination: Path, pitch_factor: float = 0.78) -> None:
+def anonymize_audio_file(source: Path, destination: Path, pitch_factor: float = 0.78, redaction='') -> None:
     duration = audio_duration(source)
     if duration > 1800:
         raise ValueError('Maksymalna długość nagrania wynosi 30 minut')
 
-    audio_filter = _build_voice_filter(pitch_factor)
+    audio_filter = ','.join(filter(None, [redaction, _build_voice_filter(pitch_factor)]))
     subprocess.run(
         [
             'ffmpeg', '-v', 'error', '-y',

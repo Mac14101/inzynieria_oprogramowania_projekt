@@ -8,7 +8,7 @@ from backend.app.main import app
 
 class ApiTest(unittest.TestCase):
     def test_upload_and_receive_video_plates_only(self):
-        def process(source, destination, detectors):
+        def process(source, destination, detectors, blur_voice=False):
             self.assertEqual(source.read_bytes(), b'video')
             self.assertEqual(len(detectors), 1)
             Path(destination).write_bytes(b'result')
@@ -28,7 +28,7 @@ class ApiTest(unittest.TestCase):
             plate_detector.assert_called_once_with('plate_model.pt')
 
     def test_upload_with_faces_and_plates(self):
-        def process(source, destination, detectors):
+        def process(source, destination, detectors, blur_voice=False):
             self.assertEqual(len(detectors), 2)
             Path(destination).write_bytes(b'result_both')
 
