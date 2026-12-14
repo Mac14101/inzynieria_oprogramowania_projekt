@@ -25,3 +25,16 @@
 .video-card-info {
 	@apply text-xs text-slate-400 mt-0.5 truncate;
 }
+
+.config-label {
+	@apply flex items-center justify-between bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3;
+}
+.config-label-text {
+	@apply flex items-center gap-3;
+}
+.config-label-status {
+	@apply text-red-500 text-3xl;
+}
+.config-label-status.active {
+	@apply text-teal-500!;
+}

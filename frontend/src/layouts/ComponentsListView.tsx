@@ -16,6 +16,8 @@ import FormLabel from "../components/FormLabel";
 import TextField from "../components/TextField";
 import FileField from "../components/FileField";
 import VideoCard from "../components/VideoCard";
+import ConfigLabel from "../components/ConfigLabel";
+import { SquareIcon } from "@phosphor-icons/react";
 
 function ComponentsListView() {
 	const navigate = useNavigate();
@@ -102,6 +104,16 @@ function ComponentsListView() {
 							info={["MP4", "1080p", "120MB"]}
 							active={true}
 						/>
+					</div>
+				</Box>
+				<Box>
+					<div className="w-80">
+						<ConfigLabel>
+							<SquareIcon weight="fill" className="text-3xl" />
+							<span className="text-sm font-medium text-slate-100">
+								Przykład
+							</span>
+						</ConfigLabel>
 					</div>
 				</Box>
 			</div>
