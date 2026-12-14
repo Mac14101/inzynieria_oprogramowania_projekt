@@ -11,5 +11,9 @@ body {
 }
 
 #root {
-	@apply min-h-screen w-screen bg-slate-950 text-slate-100 antialiased selection:bg-teal-500 selection:text-slate-950;
+	@apply min-h-screen w-screen bg-slate-950 text-slate-100 antialiased selection:bg-teal-500 selection:text-slate-950 flex flex-col;
+}
+
+.video-library {
+	@apply w-full bg-slate-900 border-b-0 border-r border-slate-800 p-4 flex flex-col gap-4 shrink-0;
 }

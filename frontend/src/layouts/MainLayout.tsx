@@ -1,9 +1,10 @@
 import { Outlet } from "react-router";
+import NavBar from "../components/NavBar";
 
 function MainLayout() {
 	return (
 		<>
-			<h1>MainLayout</h1>
+			<NavBar />
 			<Outlet />
 		</>
 	);
