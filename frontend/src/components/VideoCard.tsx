@@ -1,3 +1,5 @@
+import VideoPlaceholder from "./VideoPlaceholder";
+
 interface VideoCardProps {
 	title: string;
 	info: string[];
@@ -7,7 +9,9 @@ interface VideoCardProps {
 function VideoCard({ title, info, active }: VideoCardProps) {
 	return (
 		<div className={`video-card${active ? " active" : ""}`}>
-			<div className="relative w-20 h-12 rounded-lg bg-linear-to-br from-stone-600 via-slate-700 to-slate-900 border border-slate-700 overflow-hidden shrink-0 flex items-center justify-center"></div>
+			<div className="relative w-20 h-12">
+				<VideoPlaceholder />
+			</div>
 			<div className="min-w-0 flex-1">
 				<div className="flex items-center justify-between">
 					<p className="video-card-title">{title}</p>
