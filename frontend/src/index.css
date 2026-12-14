@@ -3,10 +3,11 @@
 @import "./styles/headers.css";
 @import "./styles/buttons.css";
 @import "./styles/form.css";
+@import "./styles/navigation.css";
 
 html,
 body {
-	@apply overflow-x-hidden;
+	@apply overflow-x-clip;
 }
 
 #root {
