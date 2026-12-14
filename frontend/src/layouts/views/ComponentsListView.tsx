@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { Outlet, useNavigate } from "react-router";
-import Box from "../components/Box";
+import Box from "../../components/Box";
 import {
 	ActionButton,
 	ButtonOutline,
 	CancelButton,
-} from "../components/Buttons";
+} from "../../components/Buttons";
 import {
 	HeaderPrimary,
 	HeaderSecondary,
 	HeaderTertiary,
-} from "../components/Headers";
-import Switch from "../components/Switch";
-import FormLabel from "../components/FormLabel";
-import TextField from "../components/TextField";
-import FileField from "../components/FileField";
-import VideoCard from "../components/VideoCard";
-import ConfigLabel from "../components/ConfigLabel";
+} from "../../components/Headers";
+import Switch from "../../components/Switch";
+import FormLabel from "../../components/FormLabel";
+import TextField from "../../components/TextField";
+import FileField from "../../components/FileField";
+import VideoCard from "../../components/VideoCard";
+import ConfigLabel from "../../components/ConfigLabel";
 import { SquareIcon } from "@phosphor-icons/react";
 
 function ComponentsListView() {

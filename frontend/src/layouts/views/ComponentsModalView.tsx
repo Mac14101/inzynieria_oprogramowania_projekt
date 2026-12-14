@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
-import { CancelButton } from "../components/Buttons";
-import Modal from "../components/Modal";
+import { CancelButton } from "../../components/Buttons";
+import Modal from "../../components/Modal";
 
 function ComponentsModalView() {
 	const navigate = useNavigate();
