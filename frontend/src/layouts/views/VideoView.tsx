@@ -28,7 +28,8 @@ function VideoView() {
 	};
 
 	const { videoId } = useParams();
-	const videoList = useContext<Video[]>(VideoListContext);
+	const [videoList, uploadVideo] =
+		useContext<[Video[], (video: Video) => void]>(VideoListContext);
 	const video = videoList.find((video) => video.id == videoId);
 	const navigate = useNavigate();
 

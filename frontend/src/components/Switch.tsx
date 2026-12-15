@@ -6,8 +6,8 @@ interface SwitchProps {
 
 function Switch({ children, isActive, onClick }: SwitchProps) {
 	return (
-		<div className="flex justify-between">
-			<div className="flex items-center gap-6">{children}</div>
+		<div className="flex justify-between items-center">
+			<div className="flex items-center gap-2">{children}</div>
 			<div>
 				<span
 					className={`switch${isActive() ? " active" : ""}`}

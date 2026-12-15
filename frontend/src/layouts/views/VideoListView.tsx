@@ -1,4 +1,4 @@
-import { Outlet, useParams } from "react-router";
+import { Outlet, useNavigate, useParams } from "react-router";
 import VideoLibrary, { type Video } from "../../components/VideoLibrary";
 import { useState } from "react";
 import VideoListContext from "../../contexts/VideoListContext";
@@ -7,24 +7,17 @@ function VideoListView() {
 	const { videoId } = useParams();
 
 	const [videoList, setVideoList] = useState<Video[]>([]);
-	const [currentId, setCurrentId] = useState<number>(1);
 
-	const handleAddVideoButtonOnClick = () => {
-		setVideoList((list) => [
-			...list,
-			{
-				id: currentId,
-				title: `Wideo${currentId}.mp4`,
-				info: ["MP4", "1080p", "120 MB"],
-			},
-		]);
-		setCurrentId((id) => id + 1);
+	const navigate = useNavigate();
+
+	const uploadVideo = (newVideo: Video) => {
+		setVideoList([...videoList, newVideo]);
 	};
 
 	return (
 		<>
 			<div className="flex-1 flex">
-				<VideoListContext value={videoList}>
+				<VideoListContext value={[videoList, uploadVideo]}>
 					<div className="w-80 flex">
 						<VideoLibrary
 							videoList={videoList.map((video) => {
@@ -33,7 +26,11 @@ function VideoListView() {
 									active: video.id == videoId,
 								};
 							})}
-							addVideoButtonOnClick={handleAddVideoButtonOnClick}
+							addVideoButtonOnClick={() => {
+								navigate(
+									videoId ? `/video/${videoId}/new` : "/video/new",
+								);
+							}}
 						/>
 					</div>
 					<Outlet />

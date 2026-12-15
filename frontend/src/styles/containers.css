@@ -7,13 +7,13 @@
 }
 
 .video-card {
-	@apply w-full text-left p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-3 cursor-pointer;
+	@apply w-full text-left p-2.5 rounded-xl bg-slate-950/60 border-2 border-slate-800 flex items-center gap-3 cursor-pointer;
 	transition:
 		background-color 0.3s ease-in,
 		border 0.3s ease-in;
 }
 .video-card:not(.active):hover {
-	@apply bg-slate-800/70;
+	@apply bg-slate-800/60;
 }
 .video-card.active {
 	@apply bg-slate-800 border-2 border-teal-400 cursor-default;
