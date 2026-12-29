@@ -1,5 +1,5 @@
 interface HeaderProps {
-	text: string;
+	text?: string;
 }
 
 function HeaderPrimary({ text }: HeaderProps) {

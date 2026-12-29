@@ -3,7 +3,7 @@
 }
 
 .modal-background {
-	@apply fixed top-0 left-0 w-screen h-screen bg-slate-950/50 backdrop-blur-xs flex items-center justify-center;
+	@apply fixed inset-0 z-50 h-screen w-screen bg-slate-950/75 text-slate-100 backdrop-blur-xs flex items-center justify-center p-4;
 }
 
 .video-card {
@@ -33,8 +33,8 @@
 	@apply flex items-center gap-3;
 }
 .config-label-status {
-	@apply text-red-500 text-3xl;
+	@apply text-red-400 text-3xl;
 }
 .config-label-status.active {
-	@apply text-teal-500!;
+	@apply text-teal-400!;
 }

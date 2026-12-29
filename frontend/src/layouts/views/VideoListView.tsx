@@ -18,7 +18,7 @@ function VideoListView() {
 		<>
 			<div className="flex-1 flex">
 				<VideoListContext value={[videoList, uploadVideo]}>
-					<div className="w-80 flex">
+					<aside className="w-80 shrink-0 flex" aria-label="Biblioteka materiałów">
 						<VideoLibrary
 							videoList={videoList.map((video) => {
 								return {
@@ -32,7 +32,7 @@ function VideoListView() {
 								);
 							}}
 						/>
-					</div>
+					</aside>
 					<Outlet />
 				</VideoListContext>
 			</div>

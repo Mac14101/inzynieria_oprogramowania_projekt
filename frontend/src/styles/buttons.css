@@ -7,13 +7,13 @@
 }
 
 .action-button {
-	@apply bg-teal-600 text-white font-semibold;
+	@apply bg-teal-700 text-white font-semibold;
 }
 .action-button:hover {
-	@apply bg-teal-500;
+	@apply bg-teal-800;
 }
 .action-button:active {
-	@apply bg-teal-700;
+	@apply bg-teal-900;
 }
 
 .cancel-button {

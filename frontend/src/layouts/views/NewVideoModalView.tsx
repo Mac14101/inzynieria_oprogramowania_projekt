@@ -30,7 +30,7 @@ function NewVideoModalView() {
 
 	const navigate = useNavigate();
 
-	const [videoList, uploadVideo] = useContext(VideoListContext);
+	const [, uploadVideo] = useContext(VideoListContext);
 
 	const handleAddButtonClick = () => {
 		const id = localStorage.getItem("currentVideoId") || 1;
@@ -45,13 +45,14 @@ function NewVideoModalView() {
 
 	return (
 		<>
-			<Modal>
-				<div className="w-140 flex flex-col space-y-5">
+			<Modal label="Dodaj materiał do pseudonimizacji" onClose={() => navigate("..")}>
+				<div className="w-full max-w-140 max-h-[calc(100vh-2rem)] overflow-y-auto flex flex-col space-y-5">
 					<div className="flex justify-between items-center pb-4 border-b border-slate-800">
 						<HeaderPrimary text="Dodaj materiał do pseudonimizacji" />
 						<Link
 							to="/.."
 							className="text-slate-500 hover:text-slate-200 transition-colors text-3xl cursor-pointer"
+							aria-label="Zamknij"
 						>
 							<XIcon weight="bold" />
 						</Link>
@@ -70,9 +71,10 @@ function NewVideoModalView() {
 					</div>
 					<div className="flex flex-col space-y-3 mt-4">
 						<HeaderSecondary text="Konfiguracja pseudonimizacji" />
-						<div className="flex gap-4 mt-2">
-							<div className="flex-1 bg-slate-800/80 border border-slate-700/80 rounded-xl px-2 py-1.5">
+						<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
+							<div className="bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-2">
 								<Switch
+									label="Pseudonimizacja twarzy"
 									isActive={() => configuration.face}
 									onClick={() => {
 										setConfiguration((configuration) => {
@@ -83,7 +85,7 @@ function NewVideoModalView() {
 										});
 									}}
 								>
-									<span className="text-2xl">
+									<span className="text-2xl text-slate-100">
 										<ScanSmileyIcon />
 									</span>
 									<span className="text-sm font-medium text-slate-100">
@@ -91,8 +93,9 @@ function NewVideoModalView() {
 									</span>
 								</Switch>
 							</div>
-							<div className="flex-1 bg-slate-800/80 border border-slate-700/80 rounded-xl px-2 py-1.5">
+							<div className="bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-2">
 								<Switch
+									label="Pseudonimizacja tekstu"
 									isActive={() => configuration.text}
 									onClick={() => {
 										setConfiguration((configuration) => {
@@ -103,7 +106,7 @@ function NewVideoModalView() {
 										});
 									}}
 								>
-									<span className="text-2xl">
+									<span className="text-2xl text-slate-100">
 										<TextAaIcon />
 									</span>
 									<span className="text-sm font-medium text-slate-100">
@@ -111,8 +114,9 @@ function NewVideoModalView() {
 									</span>
 								</Switch>
 							</div>
-							<div className="flex-1 bg-slate-800/80 border border-slate-700/80 rounded-xl px-2 py-1.5">
+							<div className="bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-2">
 								<Switch
+									label="Pseudonimizacja głosu"
 									isActive={() => configuration.voice}
 									onClick={() => {
 										setConfiguration((configuration) => {
@@ -123,7 +127,7 @@ function NewVideoModalView() {
 										});
 									}}
 								>
-									<span className="text-2xl">
+									<span className="text-2xl text-slate-100">
 										<WaveformIcon />
 									</span>
 									<span className="text-sm font-medium text-slate-100">

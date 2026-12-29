@@ -28,8 +28,9 @@ function VideoView() {
 	};
 
 	const { videoId } = useParams();
-	const [videoList, uploadVideo] =
-		useContext<[Video[], (video: Video) => void]>(VideoListContext);
+	const [videoList] = useContext<[Video[], (video: Video) => void]>(
+		VideoListContext,
+	);
 	const video = videoList.find((video) => video.id == videoId);
 	const navigate = useNavigate();
 
@@ -54,7 +55,7 @@ function VideoView() {
 						<VideoPlaceholder />
 					</div>
 				</div>
-				<div className="w-100 flex flex-col gap-6">
+				<div className="w-100 shrink-0 flex flex-col gap-6">
 					<Box>
 						<div className="mb-4">
 							<HeaderTertiary text="Konfiguracja pseudonimizacji" />

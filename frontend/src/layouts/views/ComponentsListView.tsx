@@ -16,7 +16,7 @@ import FormLabel from "../../components/FormLabel";
 import TextField from "../../components/TextField";
 import FileField from "../../components/FileField";
 import VideoCard from "../../components/VideoCard";
-import NavBar from "../components/NavBar";
+import NavBar from "../../components/NavBar";
 import ConfigLabel from "../../components/ConfigLabel";
 import { SquareIcon } from "@phosphor-icons/react";
 
@@ -59,6 +59,7 @@ function ComponentsListView() {
 					</div>
 					<div className="w-1/3">
 						<Switch
+							label="Przełącznik"
 							isActive={() => active}
 							onClick={() => {
 								setActive(() => !active);
@@ -69,6 +70,7 @@ function ComponentsListView() {
 					</div>
 					<div className="w-1/3">
 						<Switch
+							label="Drugi przełącznik"
 							isActive={() => active}
 							onClick={() => {
 								setActive(() => !active);

@@ -10,7 +10,11 @@ function ComponentsModalView() {
 	};
 
 	return (
-		<Modal className="w-100 h-100">
+		<Modal
+			className="w-full max-w-100 h-[calc(100vh-2rem)] max-h-100"
+			label="Okno komponentu"
+			onClose={handleModalCloseOnClick}
+		>
 			<div className="w-full h-full flex flex-col justify-between items-center">
 				<h1>Modal</h1>
 				<CancelButton onClick={handleModalCloseOnClick}>
