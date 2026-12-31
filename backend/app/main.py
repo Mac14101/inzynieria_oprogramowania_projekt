@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from .database import DATABASE_URL, init_db
-from .routers import anonimize
+from .routers import anonimize, media
 
 
 logger = logging.getLogger(__name__)
@@ -33,3 +33,4 @@ def ping():
     return {'ping': 'pong'}
 
 app.include_router(anonimize.router)
+app.include_router(media.router)

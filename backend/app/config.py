@@ -15,3 +15,13 @@ def get_env(name: str, default: str | None = None) -> str | None:
 def get_database_url() -> str:
     database_url = get_env('DATABASE_URL')
     return database_url or 'sqlite:///:memory:'
+
+
+def get_media_upload_dir() -> Path:
+    upload_dir = get_env('MEDIA_UPLOAD_DIR')
+    if not upload_dir:
+        raise RuntimeError('MEDIA_UPLOAD_DIR is not defined')
+
+    directory = Path(upload_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
