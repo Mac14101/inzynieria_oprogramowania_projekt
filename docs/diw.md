@@ -200,57 +200,47 @@ Wszystkie nazwy tabel i atrybutów w relacyjnej bazie danych **SQLite** zapisywa
 
 #### 2. `media` (Materiał / projekt)
 
-| Nazwa pola      | Typ danych                                | Ograniczenia                                           | Wartość domyślna    | Opis                                                                       |
-| --------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------- | -------------------------------------------------------------------------- |
-| `id`            | `UUID`                                    | `PRIMARY KEY`, `NOT NULL`                              | generowany `UUIDv4` | Unikalny identyfikator materiału (projektu)                                |
-| `created_by`    | `UUID`                                    | `FOREIGN KEY -> users(id)`, `NOT NULL`                 | brak                | Użytkownik, który utworzył/przesłał materiał                               |
-| `media_file_id` | `UUID`                                    | `FOREIGN KEY -> media_files(id)`, `UNIQUE`, `NOT NULL` | brak                | Relacja `1:1` do metadanych pliku/segmentu multimedialnego                 |
-| `name`          | `VARCHAR(255)`                            | `NOT NULL`                                             | brak                | Nazwa materiału (lub nazwa segmentu $30\text{ min}$ dla strumienia `RTSP`) |
-| `status`        | `ENUM('NIEZATWIERDZONY', 'ZATWIERDZONY')` | `NOT NULL`                                             | `'NIEZATWIERDZONY'` | Stan akceptacji materiału przez Redaktora                                  |
-| `created_at`    | `DATETIME`                                | `NOT NULL`                                             | `CURRENT_TIMESTAMP` | Data i czas utworzenia materiału                                           |
+| Nazwa pola   | Typ danych                                  | Ograniczenia              | Wartość domyślna     | Opis                                      |
+| ------------ | ------------------------------------------- | ------------------------- | -------------------- | ----------------------------------------- |
+| `id`         | `UUID`                                      | `PRIMARY KEY`, `NOT NULL` | generowany `UUIDv4`  | Unikalny identyfikator materiału          |
+| `name`       | `VARCHAR(255)`                              | `NOT NULL`                | brak                 | Nazwa materiału                           |
+| `created_at` | `DATETIME`                                  | `NOT NULL`                | czas bieżący UTC     | Data i czas utworzenia materiału          |
+| `status`     | `VARCHAR(32)`                               | `NOT NULL`                | `NIEZATWIERDZONY`    | Status materiału                          |
 
-#### 3. `media_files` (Metadane pliku / segmentu multimedialnego)
+Pobieranie encji `Media` automatycznie ładuje powiązane encje `OriginalFile`,
+`ProcessedFile` oraz `MediaConfiguration` (`lazy="selectin"`).
 
-| Nazwa pola               | Typ danych                          | Ograniczenia                                                    | Wartość domyślna    | Opis                                                                             |
-| ------------------------ | ----------------------------------- | --------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
-| `id`                     | `UUID`                              | `PRIMARY KEY`, `NOT NULL`                                       | generowany `UUIDv4` | Unikalny identyfikator pliku multimedialnego                                     |
-| `duration`               | `INTEGER`                           | `NOT NULL`, `CHECK (duration > 0 AND duration <= 1800)`         | brak                | Czas trwania materiału w sekundach (maksymalnie $30\text{ min} = 1800\text{ s}$) |
-| `format`                 | `ENUM('MP4', 'MOV', 'MP3', 'RTSP')` | `NOT NULL`                                                      | brak                | Format pliku wejściowego lub źródła strumieniowego                               |
-| `codec`                  | `VARCHAR(32)`                       | `NULL`                                                          | `NULL`              | Kodek multimedialny (np. `H.264`, `H.265`, `MP3`)                                |
-| `resolution`             | `VARCHAR(16)`                       | `NULL`                                                          | `NULL`              | Rozdzielczość wideo (np. `720p`, `1080p`, `4K`; `NULL` dla plików `MP3`)         |
-| `uploaded_at`            | `DATETIME`                          | `NOT NULL`                                                      | `CURRENT_TIMESTAMP` | Data i czas przesłania lub zarejestrowania segmentu                              |
-| `original_file_id`       | `UUID`                              | `FOREIGN KEY -> original_files(id)`, `UNIQUE`, `NOT NULL`       | brak                | Relacja `1:1` do zaszyfrowanego pliku źródłowego                                 |
-| `processed_file_id`      | `UUID`                              | `FOREIGN KEY -> processed_files(id)`, `UNIQUE`, `NULL`          | `NULL`              | Relacja `1:1` do pliku wynikowego po pseudonimizacji                             |
-| `media_configuration_id` | `UUID`                              | `FOREIGN KEY -> media_configurations(id)`, `UNIQUE`, `NOT NULL` | brak                | Relacja `1:1` do konfiguracji zakresu pseudonimizacji                            |
-| `reporter_id`            | `UUID`                              | `FOREIGN KEY -> reporters(id)`, `NULL`                          | `NULL`              | Relacja opcjonalna do wzorców reportera wykluczonego z maskowania                |
-| `media_statistics_id`    | `UUID`                              | `FOREIGN KEY -> media_statistics(id)`, `UNIQUE`, `NULL`         | `NULL`              | Relacja `1:1` do statystyk przetworzenia materiału                               |
+#### 3. `media_files` (Usunięta encja)
+
+Oddzielna encja `media_files` nie jest już używana. Plik źródłowy,
+plik wynikowy oraz konfiguracja są powiązane bezpośrednio z `media`
+poprzez osobne relacje `1:1`.
 
 #### 4. `original_files` (Pliki źródłowe w Sejfie Oryginałów)
 
-| Nazwa pola       | Typ danych     | Ograniczenia                                             | Wartość domyślna    | Opis                                                   |
-| ---------------- | -------------- | -------------------------------------------------------- | ------------------- | ------------------------------------------------------ |
-| `id`             | `UUID`         | `PRIMARY KEY`, `NOT NULL`                                | generowany `UUIDv4` | Unikalny identyfikator pliku oryginalnego              |
-| `name`           | `VARCHAR(255)` | `NOT NULL`                                               | brak                | Oryginalna nazwa pliku źródłowego                      |
-| `path`           | `VARCHAR(512)` | `UNIQUE`, `NOT NULL`                                     | brak                | Ścieżka do zaszyfrowanego pliku w Sejfie Oryginałów    |
-| `vault_entry_id` | `UUID`         | `FOREIGN KEY -> vault_entries(id)`, `UNIQUE`, `NOT NULL` | brak                | Relacja `1:1` do wpisu z kluczem szyfrującym `AES-256` |
+| Nazwa pola | Typ danych     | Ograniczenia                                      | Wartość domyślna   | Opis                                      |
+| ---------- | -------------- | ------------------------------------------------- | ------------------ | ----------------------------------------- |
+| `id`       | `UUID`         | `PRIMARY KEY`, `NOT NULL`                         | generowany `UUIDv4` | Unikalny identyfikator pliku źródłowego  |
+| `media_id` | `UUID`         | `FOREIGN KEY -> media(id)`, `UNIQUE`, `NOT NULL`  | brak               | Powiązanie `1:1` z materiałem            |
+| `path`     | `VARCHAR(512)` | `UNIQUE`, `NOT NULL`                              | brak               | Ścieżka do pliku źródłowego              |
 
 #### 5. `processed_files` (Pliki wynikowe po pseudonimizacji)
 
-| Nazwa pola | Typ danych     | Ograniczenia              | Wartość domyślna    | Opis                                                                                           |
-| ---------- | -------------- | ------------------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
-| `id`       | `UUID`         | `PRIMARY KEY`, `NOT NULL` | generowany `UUIDv4` | Unikalny identyfikator pliku przetworzonego                                                    |
-| `name`     | `VARCHAR(255)` | `NOT NULL`                | brak                | Nazwa wygenerowanego pliku wynikowego                                                          |
-| `path`     | `VARCHAR(512)` | `UNIQUE`, `NOT NULL`      | brak                | Ścieżka do pliku wynikowego w magazynie multimediów (status akceptacji określa `media.status`) |
+| Nazwa pola | Typ danych     | Ograniczenia                                      | Wartość domyślna   | Opis                                  |
+| ---------- | -------------- | ------------------------------------------------- | ------------------ | ------------------------------------- |
+| `id`       | `UUID`         | `PRIMARY KEY`, `NOT NULL`                         | generowany `UUIDv4` | Unikalny identyfikator pliku wynikowego |
+| `media_id` | `UUID`         | `FOREIGN KEY -> media(id)`, `UNIQUE`, `NOT NULL`  | brak               | Powiązanie `1:1` z materiałem        |
+| `path`     | `VARCHAR(512)` | `UNIQUE`, `NOT NULL`                              | brak               | Ścieżka do pliku wynikowego          |
 
 #### 6. `media_configurations` (Konfiguracja pseudonimizacji)
 
-| Nazwa pola | Typ danych | Ograniczenia                                     | Wartość domyślna    | Opis                                                                                |
-| ---------- | ---------- | ------------------------------------------------ | ------------------- | ----------------------------------------------------------------------------------- |
-| `id`       | `UUID`     | `PRIMARY KEY`, `NOT NULL`                        | generowany `UUIDv4` | Unikalny identyfikator konfiguracji przetwarzania                                   |
-| `media_id` | `UUID`     | `FOREIGN KEY -> media(id)`, `UNIQUE`, `NOT NULL` | brak                | Relacja `1:1` do materiału (projektu)                                               |
-| `text`     | `BOOLEAN`  | `NOT NULL`                                       | `TRUE`              | Flaga aktywacji pseudonimizacji tekstu w kadrze (`TXT`) oraz tablic rejestracyjnych |
-| `voice`    | `BOOLEAN`  | `NOT NULL`                                       | `TRUE`              | Flaga aktywacji pseudonimizacji głosu i wypowiadanych danych osobowych (`VOICE`)    |
-| `face`     | `BOOLEAN`  | `NOT NULL`                                       | `TRUE`              | Flaga aktywacji pseudonimizacji twarzy (`FACE`)                                     |
+| Nazwa pola | Typ danych | Ograniczenia                                     | Wartość domyślna    | Opis                                  |
+| ---------- | ---------- | ------------------------------------------------ | ------------------- | ------------------------------------- |
+| `id`       | `UUID`     | `PRIMARY KEY`, `NOT NULL`                        | generowany `UUIDv4` | Unikalny identyfikator konfiguracji |
+| `media_id` | `UUID`     | `FOREIGN KEY -> media(id)`, `UNIQUE`, `NOT NULL` | brak                | Powiązanie `1:1` z materiałem       |
+| `text`     | `BOOLEAN`  | `NOT NULL`                                       | `TRUE`              | Pseudonimizacja tekstu               |
+| `voice`    | `BOOLEAN`  | `NOT NULL`                                       | `TRUE`              | Pseudonimizacja głosu                |
+| `face`     | `BOOLEAN`  | `NOT NULL`                                       | `TRUE`              | Pseudonimizacja twarzy               |
 
 #### 7. `reporters` (Wzorce referencyjne reportera)
 

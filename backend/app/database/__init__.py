@@ -18,6 +18,8 @@ class Base(DeclarativeBase):
 
 
 def init_db():
+    from . import entities
+
     Base.metadata.create_all(bind=engine)
 
 
