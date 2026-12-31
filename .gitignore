@@ -53,4 +53,13 @@ dist/
 backend/data/
 backend/models/faster-whisper-small/
 backend/models/xlm-roberta-base-wikiann-ner/
+uploads/
 *.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3-shm
+*.sqlite3-wal
