@@ -10,29 +10,6 @@ body {
 	@apply overflow-x-clip;
 }
 
-@media (max-width: 639px) {
-	#main-content > div,
-	#main-content > div > div {
-		min-width: 0;
-	}
-}
-
-.skip-link {
-	@apply fixed left-4 top-3 z-50 -translate-y-24 rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white;
-}
-
-.skip-link:focus {
-	@apply translate-y-0 outline-none ring-2 ring-teal-300 ring-offset-2 ring-offset-slate-950;
-}
-
-:focus-visible {
-	@apply outline-2 outline-offset-2 outline-teal-300;
-}
-
-main:focus {
-	@apply outline-none;
-}
-
 #root {
 	@apply min-h-screen w-screen bg-slate-950 text-slate-100 antialiased selection:bg-teal-500 selection:text-slate-950 flex flex-col;
 }

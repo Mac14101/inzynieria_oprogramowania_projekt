@@ -1,0 +1,5 @@
+# Opcjonalny prototyp rozpoznawania mowy i encji; modele instalowane oddzielnie.
+faster-whisper>=1.1,<2
+av>=11,<17
+transformers>=4.40,<5
+torch>=2,<3
