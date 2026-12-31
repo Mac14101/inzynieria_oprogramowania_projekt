@@ -6,13 +6,17 @@
 		box-shadow 0.3s ease-in-out;
 }
 
+.button:disabled {
+	@apply cursor-not-allowed opacity-60;
+}
+
 .action-button {
 	@apply bg-teal-700 text-white font-semibold;
 }
-.action-button:hover {
+.action-button:not(:disabled):hover {
 	@apply bg-teal-800;
 }
-.action-button:active {
+.action-button:not(:disabled):active {
 	@apply bg-teal-900;
 }
 

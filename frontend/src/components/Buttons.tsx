@@ -2,6 +2,7 @@ interface ButtonProps {
 	children: React.ReactNode;
 	onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 	type?: "button" | "submit" | "reset";
+	disabled?: boolean;
 }
 interface BaseButtonProps extends ButtonProps {
 	buttonClass: string;
@@ -12,21 +13,28 @@ function Button({
 	buttonClass,
 	onClick = () => {},
 	type = "button",
+	disabled = false,
 }: BaseButtonProps) {
 	return (
-		<button type={type} className={`button ${buttonClass}`} onClick={onClick}>
+		<button
+			type={type}
+			className={`button ${buttonClass}`}
+			onClick={onClick}
+			disabled={disabled}
+		>
 			{children}
 		</button>
 	);
 }
 
-function ActionButton({ children, onClick, type }: ButtonProps) {
+function ActionButton({ children, onClick, type, disabled }: ButtonProps) {
 	return (
 		<Button
 			children={children}
 			buttonClass="action-button"
 			onClick={onClick}
 			type={type}
+			disabled={disabled}
 		/>
 	);
 }

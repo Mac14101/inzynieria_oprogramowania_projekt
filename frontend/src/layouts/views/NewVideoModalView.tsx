@@ -14,6 +14,7 @@ import Switch from "../../components/Switch";
 import TextField from "../../components/TextField";
 import { useContext, useState } from "react";
 import VideoListContext from "../../contexts/VideoListContext";
+import { createMedia } from "../../services/mediaApi";
 
 interface Configuration {
 	face: boolean;
@@ -22,25 +23,65 @@ interface Configuration {
 }
 
 function NewVideoModalView() {
+	const [name, setName] = useState("");
+	const [file, setFile] = useState<File | null>(null);
 	const [configuration, setConfiguration] = useState<Configuration>({
 		face: true,
 		text: true,
 		voice: false,
 	});
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [submitError, setSubmitError] = useState<string | null>(null);
+	const [nameError, setNameError] = useState<string | null>(null);
+	const [fileError, setFileError] = useState<string | null>(null);
 
 	const navigate = useNavigate();
 
 	const [, uploadVideo] = useContext(VideoListContext);
 
-	const handleAddButtonClick = () => {
-		const id = localStorage.getItem("currentVideoId") || 1;
-		uploadVideo({
-			title: `wideo${id}.mp4`,
-			id,
-			info: ["mp4", "1080p", "120MB"],
-		});
-		localStorage.setItem("currentVideoId", (Number(id) + 1).toString());
-		navigate("..");
+	const handleAddButtonClick = async () => {
+		const trimmedName = name.trim();
+		let nextNameError: string | null = null;
+		let nextFileError: string | null = null;
+
+		if (!trimmedName) {
+			nextNameError = "Podaj nazwę materiału.";
+		} else if (trimmedName.length > 255) {
+			nextNameError = "Nazwa może mieć maksymalnie 255 znaków.";
+		}
+
+		if (!file) {
+			nextFileError = "Wybierz plik.";
+		} else if (file.size === 0) {
+			nextFileError = "Wybrany plik jest pusty.";
+		} else if (!file.type.startsWith("video/") && !file.type.startsWith("audio/")) {
+			nextFileError = "Wybierz plik wideo lub audio.";
+		}
+
+		setNameError(nextNameError);
+		setFileError(nextFileError);
+		setSubmitError(null);
+
+		if (nextNameError || nextFileError) {
+			return;
+		}
+
+		setIsSubmitting(true);
+
+		try {
+			const media = await createMedia(trimmedName, file!, configuration);
+			uploadVideo({
+				title: media.name,
+				id: media.id,
+				info: [media.status],
+			});
+			navigate("..");
+		} catch (error) {
+			console.error("Nie udało się utworzyć materiału", error);
+			setSubmitError("Nie udało się przesłać materiału.");
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	return (
@@ -61,13 +102,38 @@ function NewVideoModalView() {
 						<div className="mb-2">
 							<FormLabel text="Nazwa pliku" htmlFor="name" />
 						</div>
-						<TextField id="name" />
+						<TextField
+							id="name"
+							value={name}
+							onChange={(event) => {
+								setName(event.target.value);
+								setNameError(null);
+							}}
+							maxLength={255}
+						/>
+						{nameError && (
+							<p className="mt-1 text-sm text-red-300" role="alert">
+								{nameError}
+							</p>
+						)}
 					</div>
 					<div>
 						<div className="mb-2">
 							<FormLabel text="Wybierz plik" htmlFor="file" />
 						</div>
-						<FileField id="file" />
+						<FileField
+							id="file"
+							accept="video/*,audio/*"
+							onChange={(event) => {
+								setFile(event.target.files?.[0] ?? null);
+								setFileError(null);
+							}}
+						/>
+						{fileError && (
+							<p className="mt-1 text-sm text-red-300" role="alert">
+								{fileError}
+							</p>
+						)}
 					</div>
 					<div className="flex flex-col space-y-3 mt-4">
 						<HeaderSecondary text="Konfiguracja pseudonimizacji" />
@@ -137,10 +203,23 @@ function NewVideoModalView() {
 							</div>
 						</div>
 					</div>
+					{submitError && (
+						<div
+							className="rounded-lg border border-red-500/50 bg-red-950/40 px-3 py-2 text-sm text-red-200"
+							role="alert"
+						>
+							{submitError}
+						</div>
+					)}
 					<div className="flex justify-end gap-4 pt-6 border-t border-slate-800 mt-6">
-						<ActionButton onClick={handleAddButtonClick}>
+						<ActionButton
+							onClick={handleAddButtonClick}
+							disabled={isSubmitting}
+						>
 							<span className="text-base">
-								Dodaj plik i rozpocznij przetwarzanie
+								{isSubmitting
+									? "Przesyłanie..."
+									: "Dodaj plik i rozpocznij przetwarzanie"}
 							</span>
 						</ActionButton>
 					</div>
