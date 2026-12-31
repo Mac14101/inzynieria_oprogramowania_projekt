@@ -53,3 +53,4 @@ dist/
 backend/data/
 backend/models/faster-whisper-small/
 backend/models/xlm-roberta-base-wikiann-ner/
+*.db
