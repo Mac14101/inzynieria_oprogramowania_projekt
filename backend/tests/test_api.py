@@ -15,8 +15,8 @@ class ApiTest(unittest.TestCase):
 
         with (
             patch.dict(os.environ, {'PLATE_MODEL_PATH': 'plate_model.pt'}),
-            patch('backend.app.main.PlateDetector') as plate_detector,
-            patch('backend.app.main.process_video', side_effect=process),
+            patch('backend.app.routers.anonimize.PlateDetector') as plate_detector,
+            patch('backend.app.routers.anonimize.process_video', side_effect=process),
         ):
             response = TestClient(app).post(
                 '/api/video/blur',
@@ -34,9 +34,9 @@ class ApiTest(unittest.TestCase):
 
         with (
             patch.dict(os.environ, {'PLATE_MODEL_PATH': 'plate.pt', 'FACE_MODEL_PATH': 'face.pt'}),
-            patch('backend.app.main.PlateDetector') as plate_detector,
-            patch('backend.app.main.FaceDetector') as face_detector,
-            patch('backend.app.main.process_video', side_effect=process),
+            patch('backend.app.routers.anonimize.PlateDetector') as plate_detector,
+            patch('backend.app.routers.anonimize.FaceDetector') as face_detector,
+            patch('backend.app.routers.anonimize.process_video', side_effect=process),
         ):
             response = TestClient(app).post(
                 '/api/video/blur',
@@ -62,6 +62,12 @@ class ApiTest(unittest.TestCase):
             files={'file': ('x.txt', b'video', 'text/plain')},
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_ping(self):
+        response = TestClient(app).get('/ping')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'ping': 'pong'})
 
 
 if __name__ == '__main__':
