@@ -1,7 +1,5 @@
-import { useContext, useEffect } from "react";
-import { Outlet, useNavigate, useParams } from "react-router";
-import VideoListContext from "../../contexts/VideoListContext";
-import type { Video } from "../../components/VideoLibrary";
+import { useEffect, useState } from "react";
+import { Outlet, useParams } from "react-router";
 import { HeaderPrimary, HeaderTertiary } from "../../components/Headers";
 import {
 	CarIcon,
@@ -13,6 +11,7 @@ import {
 import VideoPlaceholder from "../../components/VideoPlaceholder";
 import Box from "../../components/Box";
 import ConfigLabel from "../../components/ConfigLabel";
+import { getMedia, type MediaResponse } from "../../services/mediaApi";
 
 interface Configuration {
 	face: boolean;
@@ -21,24 +20,58 @@ interface Configuration {
 }
 
 function VideoView() {
-	const configuration: Configuration = {
+	const [configuration, setConfiguration] = useState<Configuration>({
 		face: true,
 		text: true,
 		voice: false,
-	};
+	});
+	const [media, setMedia] = useState<MediaResponse | null>(null);
+	const [loadError, setLoadError] = useState<string | null>(null);
 
 	const { videoId } = useParams();
-	const [videoList] = useContext<[Video[], (video: Video) => void]>(
-		VideoListContext,
-	);
-	const video = videoList.find((video) => video.id == videoId);
-	const navigate = useNavigate();
 
 	useEffect(() => {
-		if (!video) {
-			navigate("/");
+		if (!videoId) {
+			return;
 		}
-	}, [video, navigate]);
+
+		const controller = new AbortController();
+		setLoadError(null);
+
+		getMedia(videoId, controller.signal)
+			.then((selectedMedia) => {
+				setMedia(selectedMedia);
+				if (selectedMedia.media_configuration) {
+					setConfiguration({
+						face: selectedMedia.media_configuration.face,
+						text: selectedMedia.media_configuration.text,
+						voice: selectedMedia.media_configuration.voice,
+					});
+				}
+			})
+			.catch((error: unknown) => {
+				if (error instanceof DOMException && error.name === "AbortError") {
+					return;
+				}
+				console.error("Nie udało się pobrać danych materiału", error);
+				setLoadError("Nie udało się pobrać danych materiału.");
+			});
+
+		return () => controller.abort();
+	}, [videoId]);
+
+	if (loadError) {
+		return (
+			<div className="flex flex-1 p-6">
+				<div
+					className="h-fit w-full rounded-lg border border-red-500/50 bg-red-950/40 px-4 py-3 text-sm text-red-200"
+					role="alert"
+				>
+					{loadError}
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<>
@@ -47,7 +80,7 @@ function VideoView() {
 					<div className="flex flex-wrap items-center justify-between gap-3 mb-4">
 						<div className="flex items-center gap-2.5">
 							<VideoIcon size={28} weight="bold" />
-							<HeaderPrimary text={video?.title} />
+							<HeaderPrimary text={media?.name} />
 						</div>
 						<div></div>
 					</div>

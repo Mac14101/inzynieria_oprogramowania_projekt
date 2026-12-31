@@ -14,11 +14,13 @@ interface Video {
 interface VideoLibraryProps {
 	videoList?: Video[];
 	addVideoButtonOnClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+	loadError?: string | null;
 }
 
 function VideoLibrary({
 	videoList = [],
 	addVideoButtonOnClick,
+	loadError,
 }: VideoLibraryProps) {
 	return (
 		<div className="video-library">
@@ -31,6 +33,14 @@ function VideoLibrary({
 					</span>
 				</ButtonOutline>
 			</div>
+			{loadError && (
+				<div
+					className="rounded-lg border border-red-500/50 bg-red-950/40 px-3 py-2 text-sm text-red-200"
+					role="alert"
+				>
+					{loadError}
+				</div>
+			)}
 			<div className="flex flex-col space-y-3">
 				{videoList.map((video, index) => (
 					<Link to={`./${video.id}`} key={index}>

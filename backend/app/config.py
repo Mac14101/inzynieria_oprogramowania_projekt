@@ -16,7 +16,8 @@ def get_database_url() -> str:
     database_url = get_env('DATABASE_URL')
     if database_url:
         return database_url
-    return 'sqlite:///:memory:'
+    database_path = ENV_FILE.parent / 'reporters_watch.db'
+    return f'sqlite:///{database_path.as_posix()}'
 
 
 def get_media_upload_dir() -> Path:
